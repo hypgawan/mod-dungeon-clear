@@ -2049,3 +2049,19 @@ DungeonClear.BgQueueFill.GearQuality = 0
 #
 
 DungeonClear.BgQueueFill.LogoutOnRelease = 1
+
+###################################################################################################
+# AUTONOMOUS (HUMAN-FREE) RUNS
+###################################################################################################
+
+#
+#    DungeonClear.AllowAutonomousBotRuns
+#        Lets another module (mod-playerbot-dungeon-sim) start a clear for a party
+#        made ONLY of bots, via DungeonClearControl::StartAutonomousClear. A party
+#        with any real player or self-bot in it is never started this way.
+#        Required for mod-playerbot-dungeon-sim to run dungeons.
+#
+#        Default: 0 (off)
+#
+
+DungeonClear.AllowAutonomousBotRuns = 0

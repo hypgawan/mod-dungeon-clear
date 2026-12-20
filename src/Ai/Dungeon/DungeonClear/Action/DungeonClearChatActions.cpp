@@ -4,6 +4,7 @@
  */
 
 #include "DungeonClearChatActions.h"
+#include "DungeonClearAutoStart.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcRun.h"
 
 #include <map>
@@ -64,6 +65,10 @@ namespace
         Player* owner = const_cast<Event&>(event).getOwner();
         if (!owner)
             return false;
+        // Human-free party started by StartAutonomousClear (DungeonClearAutoStart.h):
+        // accepted for the duration of that one call only.
+        if (DcAutoStart::IsGrantedTo(owner, bot))
+            return true;
         // Reject true bots, but allow self-bot players (a real player whose
         // own PlayerbotAI has master == bot). Without this exception the
         // moment a player enables bot self mode they would be silently

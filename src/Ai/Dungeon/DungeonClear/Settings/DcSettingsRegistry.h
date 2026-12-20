@@ -219,6 +219,9 @@ inline constexpr DcSettingDef kDcSettings[] =
 
     { "PreventBotRelease",     DcType::Bool,   1,   0,   1,  true  },
 
+    // Human-free runs (DungeonClearAutoStart.h). Server policy, never a per-run override.
+    { "AllowAutonomousBotRuns", DcType::Bool,   0,   0,   1,  false },
+
     // Diagnostics: record every boss-approach decision (the pure DecideApproach
     // observation + verdict) to a JSONL capture file for the offline replay
     // harness. OFF by default — turn it on only to freeze a live freeze/stutter
