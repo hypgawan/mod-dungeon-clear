@@ -65,7 +65,7 @@ namespace
         Player* owner = const_cast<Event&>(event).getOwner();
         if (!owner)
             return false;
-        // Human-free party started by StartAutonomousClear (DungeonClearAutoStart.h):
+        // Human-free party started by StartAutonomousClear (DungeonClearControl.h):
         // accepted for the duration of that one call only.
         if (DcAutoStart::IsGrantedTo(owner, bot))
             return true;

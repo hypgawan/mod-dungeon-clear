@@ -142,6 +142,23 @@ exception is **self-bot mode**: turn your own character into a self-bot
 (`.playerbots bot self`) and let the AI drive. If you want hands on the keyboard,
 play a follower instead.
 
+## Integration API for other modules
+
+`src/DungeonClearControl.h` is the only header other modules should include. It
+exposes three plain functions and one struct, with no dungeon-clear internals:
+
+```cpp
+bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember); // start a clear for an all-bot group
+bool DungeonClearControl::IsClearActive(Player* anyGroupMember);        // is it still running?
+bool DungeonClearControl::DescribeClear(Player* anyGroupMember, ClearSnapshot& out); // read-only status
+```
+
+`StartAutonomousClear` is off by default. A party that is made only of bots has
+no real player to give the `dc on` command, so the call is refused unless you set
+`DungeonClear.AllowAutonomousBotRuns = 1` in `mod_dungeon_clear.conf`. Even then
+it never starts a party that contains a real player or a self-bot. It is used by
+[mod-playerbot-dungeon-sim](https://github.com/hypgawan/mod-playerbot-dungeon-sim).
+
 ## Configuration
 
 All `DungeonClear.*` options live in `conf/mod_dungeon_clear.conf.dist`, and most

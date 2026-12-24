@@ -3,7 +3,7 @@
  * and/or modify it under version 3 of the License, or (at your option), any later version.
  */
 
-#include "DungeonClearMonitor.h"
+#include "DungeonClearControl.h"
 
 #include <cstdlib>
 #include <unordered_set>

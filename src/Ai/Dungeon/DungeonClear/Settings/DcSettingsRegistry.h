@@ -219,7 +219,7 @@ inline constexpr DcSettingDef kDcSettings[] =
 
     { "PreventBotRelease",     DcType::Bool,   1,   0,   1,  true  },
 
-    // Human-free runs (DungeonClearAutoStart.h). Server policy, never a per-run override.
+    // Human-free runs (DungeonClearControl.h). Server policy, never a per-run override.
     { "AllowAutonomousBotRuns", DcType::Bool,   0,   0,   1,  false },
 
     // Diagnostics: record every boss-approach decision (the pure DecideApproach
