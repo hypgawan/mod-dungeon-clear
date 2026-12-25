@@ -16,8 +16,7 @@ playerbots source edits.
 >
 > This is a fork of [jrad7/mod-dungeon-clear](https://github.com/jrad7/mod-dungeon-clear).
 > It only **adds** an [integration API](#integration-api-for-other-modules) for other
-> modules; the clearing behaviour is upstream's. The API lives on the **`dev`** branch,
-> which is the one to clone (see [Install](#install)). It is required by
+> modules; the clearing behaviour is upstream's. It is required by
 > [mod-playerbot-dungeon-sim](https://github.com/hypgawan/mod-playerbot-dungeon-sim).
 
 > ## Use the companion addon
@@ -61,12 +60,7 @@ See [Configuration](#configuration).
 
 ## Install
 
-1. Clone into `modules/mod-dungeon-clear/`. For this fork, clone the `dev` branch,
-   which carries the integration API:
-   ```
-   cd azerothcore/modules
-   git clone -b dev https://github.com/hypgawan/mod-dungeon-clear
-   ```
+1. Clone into `modules/mod-dungeon-clear/`.
 2. Re-run CMake and rebuild the worldserver (`-DMODULES=static`).
 3. Optionally copy `conf/mod_dungeon_clear.conf.dist` to
    `mod_dungeon_clear.conf`.
