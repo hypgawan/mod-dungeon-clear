@@ -18,6 +18,8 @@ playerbots source edits.
 > It only **adds** an [integration API](#integration-api-for-other-modules) for other
 > modules; the clearing behaviour is upstream's. It is required by
 > [mod-playerbot-dungeon-sim](https://github.com/hypgawan/mod-playerbot-dungeon-sim).
+> Installing both? Follow the
+> [step-by-step guide of mod-playerbot-dungeon-sim](https://github.com/hypgawan/mod-playerbot-dungeon-sim#installation).
 
 > ## Use the companion addon
 >
@@ -60,10 +62,14 @@ See [Configuration](#configuration).
 
 ## Install
 
-1. Clone into `modules/mod-dungeon-clear/`.
+1. Clone into the `modules` folder of your AzerothCore source:
+   `git clone https://github.com/hypgawan/mod-dungeon-clear.git`
+   (this fork; remove any other `mod-dungeon-clear` folder first).
 2. Re-run CMake and rebuild the worldserver (`-DMODULES=static`).
 3. Optionally copy `conf/mod_dungeon_clear.conf.dist` to
-   `mod_dungeon_clear.conf`.
+   `mod_dungeon_clear.conf`, in the `modules` folder of your server's config
+   directory. With mod-playerbot-dungeon-sim, this step is required: set
+   `DungeonClear.AllowAutonomousBotRuns = 1` there.
 
 ## Usage
 
