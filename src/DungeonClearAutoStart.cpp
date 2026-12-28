@@ -17,6 +17,7 @@
 #include "Ai/Dungeon/DungeonClear/Settings/DcSettings.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcLeaderSignal.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcPlayerbotCompat.h"
+#include "Ai/Dungeon/DungeonClear/Util/DcRezRecovery.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcRun.h"
 #include "Playerbots.h"
 
@@ -111,4 +112,17 @@ bool DungeonClearControl::IsClearActive(Player* anyGroupMember)
     Player* owner = DcLeaderSignal::FindRunOwner(anyGroupMember);
     PlayerbotAI* ownerAI = owner ? GET_PLAYERBOT_AI(owner) : nullptr;
     return ownerAI && ownerAI->GetAiObjectContext() && DcRun::Of(ownerAI).enabled;
+}
+
+bool DungeonClearControl::RegroupAtEntrance(Player* anyGroupMember)
+{
+    if (!anyGroupMember || !anyGroupMember->IsInWorld())
+        return false;
+    Group* group = anyGroupMember->GetGroup();
+    if (!group || GroupHasHuman(group))
+        return false;   // a player-led party keeps the stock release / rez path
+    if (!IsClearActive(anyGroupMember))
+        return false;
+    Player* owner = DcLeaderSignal::FindRunOwner(anyGroupMember);
+    return owner && DcRezRecovery::RegroupAtEntrance(owner);
 }

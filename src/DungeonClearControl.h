@@ -44,6 +44,18 @@ namespace DungeonClearControl
     // for polling the old standalone "dungeon clear enabled" value, which no
     // longer exists (the flag lives in DcRunState). World-thread only.
     bool IsClearActive(Player* anyGroupMember);
+
+    // Revives an all-bot party at the instance entrance and keeps its clear
+    // running: the same regroup dungeon-clear itself does after a raid wipe
+    // (DcRezRecovery::RegroupAtEntrance). For a caller that has seen the whole
+    // party dead: a full corpse party runs the playerbots dead engine, which
+    // never ticks the `dungeon clear` strategy, so the clear's own wipe handling
+    // does not run and the clear stays enabled.
+    //
+    // Refused (returns false) unless the group has NO human-controlled member,
+    // its clear is active (IsClearActive) and the map has a known entrance.
+    // Only bots on the run's map are revived and moved. World-thread only.
+    bool RegroupAtEntrance(Player* anyGroupMember);
 }
 
 // Read-only monitoring view of a running clear, for other modules (for example the
