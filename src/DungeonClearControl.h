@@ -56,6 +56,22 @@ namespace DungeonClearControl
     // its clear is active (IsClearActive) and the map has a known entrance.
     // Only bots on the run's map are revived and moved. World-thread only.
     bool RegroupAtEntrance(Player* anyGroupMember);
+
+    // Restarts the clear of an all-bot party that dungeon-clear itself stopped
+    // with members dead (for example "no one left alive can resurrect"), then
+    // regroups it at the instance entrance. Call it once the dead bots have been
+    // revived, and not in the same server tick as a dead-tank lookup:
+    // DcLeaderSignal caches "no living tank" for 250 ms, and the restart needs a
+    // living tank to elect.
+    //
+    // Keeps what the stopped run had already earned in this instance and a bare
+    // `dc on` would reset: the wing latch (Blackrock Spire) and the completed
+    // objective / event latches. Boss kills live in the instance and are kept.
+    //
+    // Refused (returns false) unless the group has NO human-controlled member,
+    // stands in a dungeon and its clear is NOT active; false too when the restart
+    // itself is refused (StartAutonomousClear). World-thread only.
+    bool ResumeAfterWipe(Player* anyGroupMember);
 }
 
 // Read-only monitoring view of a running clear, for other modules (for example the

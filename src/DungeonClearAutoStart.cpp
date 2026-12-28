@@ -6,6 +6,8 @@
 #include "DungeonClearControl.h"
 #include "DungeonClearAutoStart.h"
 
+#include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "DcModuleEnable.h"
@@ -14,11 +16,15 @@
 #include "Map.h"
 #include "ObjectGuid.h"
 #include "Player.h"
+#include "Ai/Dungeon/DungeonClear/Data/DungeonWingRegistry.h"
+#include "Ai/Dungeon/DungeonClear/DcValueKeys.h"
 #include "Ai/Dungeon/DungeonClear/Settings/DcSettings.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcLeaderSignal.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcPlayerbotCompat.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcRezRecovery.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcRun.h"
+#include "Ai/Dungeon/DungeonClear/Util/DcRunWing.h"
+#include "Ai/Dungeon/DungeonClear/Util/DcTargeting.h"
 #include "Playerbots.h"
 
 namespace
@@ -125,4 +131,70 @@ bool DungeonClearControl::RegroupAtEntrance(Player* anyGroupMember)
         return false;
     Player* owner = DcLeaderSignal::FindRunOwner(anyGroupMember);
     return owner && DcRezRecovery::RegroupAtEntrance(owner);
+}
+
+bool DungeonClearControl::ResumeAfterWipe(Player* anyGroupMember)
+{
+    if (!anyGroupMember || !anyGroupMember->IsInWorld())
+        return false;
+    Group* group = anyGroupMember->GetGroup();
+    Map* map = anyGroupMember->GetMap();
+    if (!group || !map || !map->IsDungeon() || GroupHasHuman(group))
+        return false;
+    if (IsClearActive(anyGroupMember))
+        return false;   // nothing to resume
+
+    // What `dc on` resets but the stopped run had already earned in THIS instance:
+    // its wing latch (a bare `dc on` re-reads the wing from where the party stands,
+    // and on Blackrock Spire that can pick the other wing) and the module-side
+    // completion latches (objectives / events done; boss kills live in the
+    // instance's encounter mask and survive on their own). Only contexts stamped
+    // for this instance are read: a follower may still carry another instance's.
+    uint32 const instanceId = map->GetInstanceId();
+    DcRunWing::Latch wing;
+    std::unordered_set<uint32> cleared;
+    std::unordered_set<uint32> seenEvents;
+    for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
+    {
+        Player* m = ref->GetSource();
+        PlayerbotAI* ai = m && m->IsInWorld() && m->GetMap() == map ? GET_PLAYERBOT_AI(m) : nullptr;
+        AiObjectContext* ctx = ai ? ai->GetAiObjectContext() : nullptr;
+        if (!ctx)
+            continue;
+        DcRunWing::Latch const& latch = DcRun::Of(ai).runWing;
+        if (DcRunWing::Holds(latch, instanceId) && latch.source >= wing.source)
+            wing = latch;
+        if (ctx->GetValue<uint32>(DcKey::RunInstance)->Get() != instanceId)
+            continue;
+        auto const& c = ctx->GetValue<std::unordered_set<uint32>&>(DcKey::ClearedAnchors)->Get();
+        cleared.insert(c.begin(), c.end());
+        auto const& e = ctx->GetValue<std::unordered_set<uint32>&>(DcKey::SeenDueEvents)->Get();
+        seenEvents.insert(e.begin(), e.end());
+    }
+
+    if (!StartAutonomousClear(anyGroupMember))
+        return false;
+    Player* owner = DcLeaderSignal::FindRunOwner(anyGroupMember);
+    PlayerbotAI* ownerAI = owner ? GET_PLAYERBOT_AI(owner) : nullptr;
+    AiObjectContext* ctx = ownerAI ? ownerAI->GetAiObjectContext() : nullptr;
+    if (!ctx)
+        return true;   // started; nothing to restore on
+
+    // Wing first: Set refreshes the party's boss lists, and the entrance regroup
+    // below picks its entrance row by the active wing.
+    if (DcRunWing::Holds(wing, instanceId))
+        if (DungeonWingLayout const* layout = DungeonWingRegistry::Get(map->GetId()))
+            if (DungeonWing const* w = DungeonWingRegistry::FindWing(*layout, wing.token))
+                DcRunWing::Set(owner, *w, wing.source);
+
+    // Stamp the owner for this instance before restoring, or its next completion
+    // read would treat the instance as new and wipe what is restored here.
+    DcTargeting::ResetCompletionLatchesForNewInstance(owner, ctx);
+    ctx->GetValue<std::unordered_set<uint32>&>(DcKey::ClearedAnchors)->Get().insert(cleared.begin(), cleared.end());
+    ctx->GetValue<std::unordered_set<uint32>&>(DcKey::SeenDueEvents)->Get().insert(seenEvents.begin(), seenEvents.end());
+
+    DcRezRecovery::RegroupAtEntrance(owner);   // no entrance known: the clear goes on where they stand
+    LOG_INFO("playerbots.dungeonclear", "Autonomous clear resumed on {} after the party lost its rezzers.",
+             owner->GetName());
+    return true;
 }
