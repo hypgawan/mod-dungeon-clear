@@ -100,6 +100,11 @@ namespace DungeonClearControl
         std::uint32_t skippedBosses = 0;
         std::uint32_t bossesKilled = 0;
         std::uint32_t bossesTotal = 0;   // boss anchors of the current instance (objectives excluded)
+        // Objective anchors of the run's plan (scripted steps such as Sunken Temple's defenders
+        // and statues, or bosses the roster turned into objectives). Done = in the cleared-anchor
+        // set; a `dc on` restart clears that set, so the count can go back down.
+        std::uint32_t objectivesDone = 0;
+        std::uint32_t objectivesTotal = 0;
     };
 
     // Fills `out` for the group `anyGroupMember` belongs to. Returns out.found.

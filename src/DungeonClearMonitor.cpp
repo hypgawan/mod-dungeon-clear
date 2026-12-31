@@ -17,6 +17,7 @@
 #include "PlayerbotAI.h"
 #include "Playerbots.h"
 #include "Ai/Dungeon/DungeonClear/Data/DungeonBossInfo.h"
+#include "Ai/Dungeon/DungeonClear/Util/DcAnchorDone.h"
 #include "Ai/Dungeon/DungeonClear/DcValueKeys.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcLeaderSignal.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcRun.h"
@@ -71,6 +72,15 @@ bool DungeonClearControl::DescribeClear(Player* anyGroupMember, ClearSnapshot& o
     std::uint32_t const mask = inst ? inst->GetCompletedEncounterMask() : 0u;
     for (DungeonBossInfo const& b : bosses)
     {
+        if (b.kind == DungeonAnchorKind::Objective)
+        {
+            // Same two rungs as the target picker (NextDungeonBossValue): the arrival latch,
+            // or the instance script's own slot / data value for the encounter it runs.
+            ++out.objectivesTotal;
+            if (cleared.count(b.entry) || DcAnchorDoneByInstanceScript(b, inst))
+                ++out.objectivesDone;
+            continue;
+        }
         if (b.kind != DungeonAnchorKind::Boss)
             continue;
         ++out.bossesTotal;
