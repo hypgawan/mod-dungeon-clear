@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "InstanceScript.h"  // GOState (via GameObjectData) — GO_STATE_ACTIVE 0 is OPEN, READY 1 is shut
+#include "GameObject.h"  // GOState — GO_STATE_ACTIVE 0 is OPEN, READY 1 is shut
 
 #include "Ai/Dungeon/DungeonClear/Data/DcEventDoorRegistry.h"
 #include "Ai/Dungeon/DungeonClear/Data/DcNeverTargetRegistry.h"

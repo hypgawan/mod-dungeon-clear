@@ -17,6 +17,8 @@
  *     OnPlayerbotPacketSent(p, pkt)       -> ServerScript::OnPacketSent(s, pkt)
  *   WorldSession::IsBot()               WorldSession::IsHeadless()
  *   IWorld::AddQueryHolderCallback      moved to WorldSession
+ *   WorldSession::SetCurrentVendor(     SetCurrentVendor(guid, entry)
+ *     entry)
  *
  * Everything that has a spelling valid on both cores uses it and is not
  * mentioned here. What remains is detected by mod-dungeon-clear.cmake, which
@@ -47,6 +49,15 @@ namespace DcCoreCompat
             else
                 return session->IsBot();
         }
+
+        template <typename S>
+        void SetCurrentVendor(S* session, ObjectGuid guid, uint32 entry)
+        {
+            if constexpr (requires { session->SetCurrentVendor(guid, entry); })
+                session->SetCurrentVendor(guid, entry);
+            else
+                session->SetCurrentVendor(entry);
+        }
     }
 
     // A session with no game client behind it: a playerbot. Headless on the
@@ -55,6 +66,13 @@ namespace DcCoreCompat
     inline bool IsClientless(WorldSession const* session)
     {
         return session && Detail::IsClientless(session);
+    }
+
+    // The vendor whose stock the session's next purchase reads. An empty guid
+    // and entry 0 close the list.
+    inline void SetCurrentVendor(WorldSession* session, ObjectGuid guid, uint32 entry)
+    {
+        Detail::SetCurrentVendor(session, guid, entry);
     }
 }
 

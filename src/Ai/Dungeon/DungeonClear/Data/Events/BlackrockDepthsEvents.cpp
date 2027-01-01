@@ -38,6 +38,7 @@
 #include "Ai/Dungeon/DungeonClear/Data/Events/BlackrockDepthsLyceum.h"
 #include "Ai/Dungeon/DungeonClear/DcValueKeys.h"
 #include "Ai/Dungeon/DungeonClear/Overrides/ObjectiveHookRegistry.h"
+#include "Ai/Dungeon/DungeonClear/Util/DcCoreCompat.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcRun.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcStatusPublisher.h"
 #include "Ai/Dungeon/DungeonClear/Util/DcTargeting.h"
@@ -325,11 +326,11 @@ namespace
 
         // BuyItemFromVendorSlot reads the session's open vendor list first; a bot
         // that last traded elsewhere would index someone else's stock.
-        bot->GetSession()->SetCurrentVendor(plugger->GetEntry());
+        DcCoreCompat::SetCurrentVendor(bot->GetSession(), plugger->GetGUID(), plugger->GetEntry());
         uint32 const want = AleMugsNeeded() - have;
         bool const bought = bot->BuyItemFromVendorSlot(plugger->GetGUID(), slot, ITEM_DARK_IRON_ALE_MUG,
                                                        static_cast<uint8>(want), NULL_BAG, NULL_SLOT);
-        bot->GetSession()->SetCurrentVendor(0);
+        DcCoreCompat::SetCurrentVendor(bot->GetSession(), ObjectGuid::Empty, 0);
         if (bought)
             LOG_INFO("playerbots.dungeonclear",
                      "[DC:{}] Grim Guzzler — bought {} Dark Iron Ale Mug(s) from Plugger Spazzring "
