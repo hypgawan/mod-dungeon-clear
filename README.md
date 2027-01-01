@@ -158,12 +158,14 @@ play a follower instead.
 ## Integration API for other modules
 
 `src/DungeonClearControl.h` is the only header other modules should include. It
-exposes three plain functions and one struct, with no dungeon-clear internals:
+exposes five plain functions and one struct, with no dungeon-clear internals:
 
 ```cpp
 bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember); // start a clear for an all-bot group
 bool DungeonClearControl::IsClearActive(Player* anyGroupMember);        // is it still running?
 bool DungeonClearControl::DescribeClear(Player* anyGroupMember, ClearSnapshot& out); // read-only status
+bool DungeonClearControl::RegroupAtEntrance(Player* anyGroupMember);    // revive the party and restart from the entrance
+bool DungeonClearControl::ResumeAfterWipe(Player* anyGroupMember);      // resume a clear stopped by a wipe
 ```
 
 `StartAutonomousClear` is off by default. A party that is made only of bots has
