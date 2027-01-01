@@ -104,6 +104,13 @@ bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember)
     tankAI->DoSpecificAction("dc on", Event("dc", "", tank), true);
 
     bool const enabled = DcRun::Of(tankAI).enabled;
+
+    // One wing per autonomous run: its caller counts the bosses of the wing it started.
+    // An explicit wing keeps Blackrock Depths from going on into the Upper City.
+    if (enabled)
+        if (DungeonWing const* wing = DcRunWing::Resolve(tank))
+            DcRunWing::Set(tank, *wing, DcRunWing::Source::Explicit);
+
     if (enabled)
         LOG_INFO("playerbots.dungeonclear", "Autonomous clear started on tank {} ({} followers).",
                  tank->GetName(), followers.size());

@@ -181,7 +181,8 @@ bool DungeonClearControl::ResumeAfterWipe(Player* anyGroupMember);      // resum
 `StartAutonomousClear` is off by default. A party that is made only of bots has
 no real player to give the `dc on` command, so the call is refused unless you set
 `DungeonClear.AllowAutonomousBotRuns = 1` in `mod_dungeon_clear.conf`. Even then
-it never starts a party that contains a real player or a self-bot. It is used by
+it never starts a party that contains a real player or a self-bot. In Blackrock
+Depths and Blackrock Spire such a run clears one wing only. It is used by
 [mod-playerbot-dungeon-sim](https://github.com/hypgawan/mod-playerbot-dungeon-sim).
 
 ## Configuration
