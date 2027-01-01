@@ -201,6 +201,12 @@ EventBuilder& EventBuilder::JumpSpeedZ(float speedZ)
     return *this;
 }
 
+EventBuilder& EventBuilder::VerifyPartyJumpBelow(float maxZ)
+{
+    _ev.steps.back().partyJumpLandingMaxZ = maxZ;
+    return *this;
+}
+
 EventBuilder& EventBuilder::RawPath(std::vector<G3D::Vector3> pts, float arriveRadius)
 {
     EventStep& s = Add(EventStepKind::RawPath);
@@ -423,6 +429,13 @@ EventBuilder& EventBuilder::KillCreatureEngage(uint32 creatureEntry, uint32 coun
     return *this;
 }
 
+EventBuilder& EventBuilder::SummonsOnly()
+{
+    if (!_ev.steps.empty())
+        _ev.steps.back().summonsOnly = true;
+    return *this;
+}
+
 EventBuilder& EventBuilder::EngageOnlyWhenActive()
 {
     if (!_ev.steps.empty())
@@ -461,6 +474,18 @@ EventBuilder& EventBuilder::Wait(uint32 durationMs)
 {
     EventStep& s = Add(EventStepKind::Wait);
     s.durationMs = durationMs;
+    return *this;
+}
+
+EventBuilder& EventBuilder::WaitForInstanceData(uint32 dataId, uint32 minValue, uint32 maxWaitMs)
+{
+    EventStep& s = Add(EventStepKind::Wait);
+    s.durationMs = maxWaitMs;
+    // The step finishes by its own deadline; a shorter configured step
+    // timeout must not turn that into a failed event.
+    s.timeoutMs = maxWaitMs;
+    s.instanceDataId = static_cast<int32>(dataId);
+    s.instanceDataMin = minValue;
     return *this;
 }
 

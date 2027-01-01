@@ -40,6 +40,7 @@ struct DcChainState
     uint32 stepIndex{0};
     uint32 startedMs{0};      // 0 => released but not yet started / not released
     uint32 stepStartMs{0};
+    uint32 lastDriveMs{0};
     bool   done{false};
 
     // Active-step scratch: the RawPath cursor + watchdog, the Jump launch stamp.
@@ -47,6 +48,8 @@ struct DcChainState
     DcProgressWatchdog watch;
     uint32 wedges{0};
     uint32 jumpIssuedMs{0};
+    uint32 rejoins{0};        // times a swim leg was picked up again, over the whole chain
+    bool   legLost{false};    // the leg failed by distance or wedges, not by a refused spline
 
     // Fall handling + the leader's straggler clock.
     uint32 falls{0};
@@ -55,10 +58,12 @@ struct DcChainState
     void BeginStep(uint32 now)
     {
         stepStartMs = now;
+        lastDriveMs = now;
         cursor = 0;
         watch.Reset();
         wedges = 0;
         jumpIssuedMs = 0;
+        legLost = false;
     }
 
     void Reset()
@@ -108,6 +113,14 @@ namespace DcChainRelease
             return true;
         return nowMs - ahead.startedMs >= spacingMs;
     }
+
+    // A single jump to a shared shelf has no intermediate stone to vacate.
+    // Release each follower independently once the tank lands in this run.
+    inline bool MayStartVerifiedJump(DcChainState const& leader, DungeonEvent const& ev,
+                                     uint32 instanceId)
+    {
+        return leader.ev == &ev && leader.instanceId == instanceId && leader.arrivedMs != 0;
+    }
 }
 
 namespace DcPartyWideChain
@@ -141,9 +154,25 @@ namespace DcPartyWideChain
         Done,      // this step is complete — advance
         Fell,      // the bot is in the event's fall volume (already handled:
                    // teleported + rewound, or finalised) — keep driving
-        Stalled,   // wedged twice / off-leg — the caller decides (leader stalls
-                   // the run, a follower hands itself to the straggler net)
+        Stalled,   // wedged twice / off-leg / a stuck walk back — the caller
+                   // decides (leader picks a swim leg up again or stalls the
+                   // run, a follower hands itself to the straggler net)
     };
+
+    // A verified crossing owns its ticks before the event executor runs.
+    // Resume the same step after a lapse, and accept a landing even on a late tick.
+    inline StepOutcome CheckVerifiedStep(DcChainState& st, EventStep const& step, uint32 now,
+                                         uint32 staleGapMs, bool landed)
+    {
+        if (now - st.lastDriveMs > staleGapMs)
+            st.BeginStep(now);
+        st.lastDriveMs = now;
+        if (landed)
+            return StepOutcome::Done;
+        if (step.timeoutMs && now - st.stepStartMs >= step.timeoutMs)
+            return StepOutcome::Stalled;
+        return StepOutcome::Running;
+    }
 
     // IMPURE: drive ONE movement step (MoveTo / RawPath / Jump) of `ev` for
     // `bot` from its own position, using `st` for the cursor/watchdog scratch.
@@ -163,6 +192,9 @@ namespace DcPartyWideChain
     // DC_CHAIN_STRAGGLER_MS has passed since the leader arrived (stamps
     // `st.arrivedMs` on first call) — the caller then pulls the stragglers.
     bool StragglersResolved(Player* leader, DungeonEvent const& ev, DcChainState& st, uint32 nowMs);
+
+    // Verified jumps cannot complete on a timeout or a follower's done flag.
+    bool AllFollowersLanded(Player* leader, EventStep const& landing);
 
     // Mark every alive bot follower's chain for `ev` done (after a straggler
     // teleport, so a pulled bot does not keep driving a chain it was lifted off).
@@ -187,6 +219,11 @@ namespace DcPartyWideChain
     // retry / finalise ladder is the right escalation — a stall would park the
     // whole run on a rock. No-op (false) when the event has no fall volume.
     bool HandleAsFall(Player* bot, DungeonEvent const& ev, DcChainState& st, uint32 stepIndex);
+
+    // The leader's swim leg stalled with no fall volume, usually because a fight
+    // pulled it away. Rewinds to the approach MoveTo (moving `stepIndex`) or, near
+    // the far end, swims on. False when there is nothing left to try.
+    bool RejoinSwimLeg(Player* bot, DungeonEvent const& ev, DcChainState& st, uint32& stepIndex);
 }
 
 #endif  // _PLAYERBOT_DCPARTYWIDECHAIN_H
