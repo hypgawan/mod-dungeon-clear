@@ -14,7 +14,7 @@ env:
   PLAYERBOTS_REF: master
   # ccache is the whole game: a warm cache turns the ~1h cold build into mostly
   # cache hits. Pin CCACHE_DIR so it matches the cache action's path exactly
-  # (ccache 4.x on ubuntu-22.04 otherwise defaults to ~/.cache/ccache, which is
+  # (ccache 4.x on Ubuntu otherwise defaults to ~/.cache/ccache, which is
   # why the previous run cached nothing). BASEDIR rewrites absolute paths for
   # content hashing so hits survive a fresh checkout; content compilercheck keeps
   # hits stable across runner image bumps.
@@ -35,7 +35,9 @@ concurrency:
 
 jobs:
   dc-fast:
-    runs-on: ubuntu-22.04
+    # Same runner as mod-playerbots' own build. The default clang of 22.04 is too old
+    # for the current mod-playerbots.
+    runs-on: ubuntu-24.04
     name: dc-fast (gtest)
     steps:
       # 1. Assemble the tree: core at the workspace root, modules underneath.
