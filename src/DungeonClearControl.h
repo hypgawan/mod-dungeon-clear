@@ -32,8 +32,9 @@ class Player;
 //     a player-led party is never started this way, it keeps the stock path;
 //   * a tank bot can be elected (DcLeaderSignal::FindLeaderTank).
 //
-// On a map split into wings (Blackrock Depths, Blackrock Spire) the run clears
-// the wing the party stands in and ends there.
+// In Blackrock Depths and Blackrock Spire the run clears one wing and ends there:
+// the one a bare `dc on` picks (by default the Detention Block and Lower
+// Blackrock Spire).
 //
 // Returns true once the elected tank's run is enabled. World-thread only.
 namespace DungeonClearControl

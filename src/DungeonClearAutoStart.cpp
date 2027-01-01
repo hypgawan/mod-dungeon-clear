@@ -192,7 +192,7 @@ bool DungeonClearControl::ResumeAfterWipe(Player* anyGroupMember)
     if (DcRunWing::Holds(wing, instanceId))
         if (DungeonWingLayout const* layout = DungeonWingRegistry::Get(map->GetId()))
             if (DungeonWing const* w = DungeonWingRegistry::FindWing(*layout, wing.token))
-                DcRunWing::Set(owner, *w, wing.source);
+                DcRunWing::Set(owner, *w, DcRunWing::Source::Explicit);   // as latched by the restart above
 
     // Stamp the owner for this instance before restoring, or its next completion
     // read would treat the instance as new and wipe what is restored here.
