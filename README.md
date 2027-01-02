@@ -168,10 +168,11 @@ play a follower instead.
 ## Integration API for other modules
 
 `src/DungeonClearControl.h` is the only header other modules should include. It
-exposes five plain functions and one struct, with no dungeon-clear internals:
+exposes five plain functions (one with a wing overload) and one struct, with no dungeon-clear internals:
 
 ```cpp
 bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember); // start a clear for an all-bot group
+bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember, std::string const& wing); // the same, for one wing ("ubrs")
 bool DungeonClearControl::IsClearActive(Player* anyGroupMember);        // is it still running?
 bool DungeonClearControl::DescribeClear(Player* anyGroupMember, ClearSnapshot& out); // read-only status
 bool DungeonClearControl::RegroupAtEntrance(Player* anyGroupMember);    // revive the party and restart from the entrance
@@ -182,7 +183,8 @@ bool DungeonClearControl::ResumeAfterWipe(Player* anyGroupMember);      // resum
 no real player to give the `dc on` command, so the call is refused unless you set
 `DungeonClear.AllowAutonomousBotRuns = 1` in `mod_dungeon_clear.conf`. Even then
 it never starts a party that contains a real player or a self-bot. In Blackrock
-Depths and Blackrock Spire such a run clears one wing only. It is used by
+Depths and Blackrock Spire such a run clears one wing only: the default one, or the
+wing it names (`"ubrs"` for Upper Blackrock Spire). It is used by
 [mod-playerbot-dungeon-sim](https://github.com/hypgawan/mod-playerbot-dungeon-sim).
 
 ## Configuration

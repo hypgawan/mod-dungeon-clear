@@ -41,6 +41,13 @@ namespace DungeonClearControl
 {
     bool StartAutonomousClear(Player* anyGroupMember);
 
+    // The same, for the named wing of a split map (a DungeonWingRegistry token,
+    // as `dc on <wing>` takes it: "ubrs" for Upper Blackrock Spire). The wing is
+    // latched for the run (Explicit), so a later ResumeAfterWipe keeps it. Also
+    // refused when `wing` is not a wing of the group's map. An empty `wing` is
+    // the plain StartAutonomousClear above.
+    bool StartAutonomousClear(Player* anyGroupMember, std::string const& wing);
+
     // True while a clear is running (enabled, paused included) for the group
     // `anyGroupMember` belongs to — dead tank or not (resolved through
     // DcLeaderSignal::FindRunOwner). False once the run ended by any path:

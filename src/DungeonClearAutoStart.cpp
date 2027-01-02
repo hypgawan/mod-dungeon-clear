@@ -61,6 +61,11 @@ bool DcAutoStart::IsGrantedTo(Player* owner, Player* bot)
 
 bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember)
 {
+    return StartAutonomousClear(anyGroupMember, std::string());
+}
+
+bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember, std::string const& wing)
+{
     if (!DcModule::IsEnabled() || !anyGroupMember || !anyGroupMember->IsInWorld())
         return false;
 
@@ -78,6 +83,19 @@ bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember)
 
     if (GroupHasHuman(group))
         return false;   // player-led party: stock `dc on` path only
+
+    // A named wing must be one of this map's wings: `dc on <wing>` would refuse it anyway,
+    // but only after the followers were set up.
+    if (!wing.empty())
+    {
+        DungeonWingLayout const* layout = DungeonWingRegistry::Get(map->GetId());
+        if (!layout || !DungeonWingRegistry::FindWing(*layout, wing))
+        {
+            LOG_WARN("playerbots.dungeonclear",
+                     "StartAutonomousClear refused: '{}' is not a wing of map {}", wing, map->GetId());
+            return false;
+        }
+    }
 
     Player* tank = DcLeaderSignal::FindLeaderTank(anyGroupMember);
     PlayerbotAI* tankAI = tank ? GET_PLAYERBOT_AI(tank) : nullptr;
@@ -101,7 +119,9 @@ bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember)
     for (Player* m : followers)
         GET_PLAYERBOT_AI(m)->DoSpecificAction("dc on", Event("dc", "", tank), true);
 
-    tankAI->DoSpecificAction("dc on", Event("dc", "", tank), true);
+    // A named wing goes to the tank's `dc on <wing>`, which latches it (Explicit) before the run
+    // reads its boss list; the followers do not pick the wing.
+    tankAI->DoSpecificAction("dc on", Event("dc", wing, tank), true);
 
     bool const enabled = DcRun::Of(tankAI).enabled;
 
@@ -112,8 +132,8 @@ bool DungeonClearControl::StartAutonomousClear(Player* anyGroupMember)
             DcRunWing::Set(tank, *wing, DcRunWing::Source::Explicit);
 
     if (enabled)
-        LOG_INFO("playerbots.dungeonclear", "Autonomous clear started on tank {} ({} followers).",
-                 tank->GetName(), followers.size());
+        LOG_INFO("playerbots.dungeonclear", "Autonomous clear started on tank {} ({} followers{}).",
+                 tank->GetName(), followers.size(), wing.empty() ? std::string() : ", wing " + wing);
     return enabled;
 }
 
